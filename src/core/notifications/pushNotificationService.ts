@@ -27,6 +27,37 @@ const setStoredToken = (token: string): Promise<void> =>
 const removeStoredToken = (): Promise<void> =>
   storageService.removeItem(STORAGE_KEYS.PUSH_NOTIFICATION_TOKEN);
 
+const deleteLegacyTokenOnce = async (token: string): Promise<void> => {
+  const migrationComplete = await storageService.getItem<boolean>(
+    STORAGE_KEYS.PUSH_NOTIFICATION_LEGACY_TOKEN_MIGRATED,
+  );
+  if (migrationComplete) {
+    return;
+  }
+
+  const db = getFirestoreDatabaseOrNull();
+  if (!db) {
+    return;
+  }
+
+  try {
+    await deleteDoc(
+      doc(db, DEVICE_TOKENS_COLLECTION, tokenDocumentId(token)),
+    );
+  } catch (error) {
+    // This is best-effort migration cleanup. Firestore can reject deletion when
+    // the legacy document is already absent, which must not interrupt the user.
+    if (__DEV__) {
+      console.warn('[RMSHRentals] Legacy push token cleanup skipped', error);
+    }
+  } finally {
+    await storageService.setItem(
+      STORAGE_KEYS.PUSH_NOTIFICATION_LEGACY_TOKEN_MIGRATED,
+      true,
+    );
+  }
+};
+
 const getOrCreateDeviceId = async (): Promise<string> => {
   const storedDeviceId = await storageService.getItem<string>(
     STORAGE_KEYS.PUSH_NOTIFICATION_DEVICE_ID,
@@ -75,15 +106,11 @@ const saveTokenToFirestore = async (token: string): Promise<void> => {
   );
 
   if (previousToken) {
-    await deleteDoc(
-      doc(db, DEVICE_TOKENS_COLLECTION, tokenDocumentId(previousToken)),
-    ).catch(error => {
-      logError(error, { source: 'pushNotificationService.deleteLegacyToken' });
-    });
+    await deleteLegacyTokenOnce(previousToken);
   }
 };
 
-const deleteTokenFromFirestore = async (token: string): Promise<void> => {
+const deleteTokenFromFirestore = async (): Promise<void> => {
   const db = getFirestoreDatabaseOrNull();
   const user = getCurrentFirebaseUser();
   if (!db || !user) {
@@ -91,24 +118,15 @@ const deleteTokenFromFirestore = async (token: string): Promise<void> => {
   }
 
   const deviceId = await getOrCreateDeviceId();
-  await Promise.all([
-    deleteDoc(
-      doc(
-        db,
-        DEVICE_TOKENS_COLLECTION,
-        deviceTokenDocumentId(user.uid, deviceId),
-      ),
-    ).catch(error => {
-      logError(error, { source: 'pushNotificationService.deleteDeviceToken' });
-    }),
-    deleteDoc(doc(db, DEVICE_TOKENS_COLLECTION, tokenDocumentId(token))).catch(
-      error => {
-        logError(error, {
-          source: 'pushNotificationService.deleteLegacyToken',
-        });
-      },
+  await deleteDoc(
+    doc(
+      db,
+      DEVICE_TOKENS_COLLECTION,
+      deviceTokenDocumentId(user.uid, deviceId),
     ),
-  ]);
+  ).catch(error => {
+    logError(error, { source: 'pushNotificationService.deleteDeviceToken' });
+  });
 };
 
 export const pushNotificationService = {
@@ -163,7 +181,7 @@ export const pushNotificationService = {
   async unregisterDevice(): Promise<void> {
     const storedToken = await getStoredToken();
     if (storedToken) {
-      await deleteTokenFromFirestore(storedToken);
+      await deleteTokenFromFirestore();
     }
     await removeStoredToken();
   },

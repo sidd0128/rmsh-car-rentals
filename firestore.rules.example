@@ -123,6 +123,23 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /deletionAuditLogs/{logId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /deviceTokens/{tokenId} {
+      allow create, update: if isAdmin()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.role == 'admin'
+        && request.resource.data.enabled is bool;
+      allow delete: if isAdmin()
+        && (
+          !exists(/databases/$(database)/documents/deviceTokens/$(tokenId))
+          || resource.data.userId == request.auth.uid
+        );
+      allow read: if false;
+    }
+
     match /fines/{fineId} {
       allow read: if isAdmin() || isLinkedCustomer(resource.data.customerId);
       allow write: if isAdmin();

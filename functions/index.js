@@ -13,7 +13,7 @@ const chunk = (items, size) => {
   return chunks;
 };
 
-const removeInvalidTokens = async (tokens, responses) => {
+const removeInvalidTokens = async (tokenDocuments, responses) => {
   const invalidTokenCodes = new Set([
     'messaging/invalid-registration-token',
     'messaging/registration-token-not-registered',
@@ -33,12 +33,7 @@ const removeInvalidTokens = async (tokens, responses) => {
     }
 
     invalidCount += 1;
-    batch.delete(
-      admin
-        .firestore()
-        .collection('deviceTokens')
-        .doc(encodeURIComponent(tokens[index])),
-    );
+    batch.delete(tokenDocuments[index].ref);
   });
 
   if (invalidCount > 0) {
@@ -66,11 +61,12 @@ exports.notifyAdminsOnBookingRequestCreated = onDocumentCreated(
       .where('role', '==', 'admin')
       .get();
 
-    const tokens = tokenSnapshot.docs
-      .map(doc => doc.data().token)
-      .filter(token => typeof token === 'string' && token.length > 0);
+    const tokenDocuments = tokenSnapshot.docs.filter(document => {
+      const token = document.data().token;
+      return typeof token === 'string' && token.length > 0;
+    });
 
-    if (tokens.length === 0) {
+    if (tokenDocuments.length === 0) {
       return;
     }
 
@@ -79,7 +75,10 @@ exports.notifyAdminsOnBookingRequestCreated = onDocumentCreated(
     const title = 'New booking request';
     const body = `${customerName} requested ${carName}.`;
 
-    for (const tokenGroup of chunk(tokens, 500)) {
+    for (const tokenDocumentGroup of chunk(tokenDocuments, 500)) {
+      const tokenGroup = tokenDocumentGroup.map(
+        document => document.data().token,
+      );
       const result = await admin.messaging().sendEachForMulticast({
         tokens: tokenGroup,
         notification: {
@@ -108,7 +107,7 @@ exports.notifyAdminsOnBookingRequestCreated = onDocumentCreated(
         },
       });
 
-      await removeInvalidTokens(tokenGroup, result.responses);
+      await removeInvalidTokens(tokenDocumentGroup, result.responses);
     }
   },
 );
