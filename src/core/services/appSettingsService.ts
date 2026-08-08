@@ -9,6 +9,7 @@ import type { AppSettings } from '@core/types/domain';
 const DEFAULT_APP_SETTINGS: AppSettings = {
   id: 'global',
   autoAcceptNewBookingRequests: false,
+  driverReportRecipients: [],
 };
 
 const nowISO = (): string => new Date().toISOString();
@@ -36,7 +37,11 @@ export const appSettingsService = {
           doc(db, FIRESTORE_COLLECTION_NAMES.APP_SETTINGS, 'global'),
         );
         const settings = snapshot.exists()
-          ? ({ id: 'global', ...snapshot.data() } as AppSettings)
+          ? ({
+              ...DEFAULT_APP_SETTINGS,
+              ...snapshot.data(),
+              id: 'global',
+            } as AppSettings)
           : DEFAULT_APP_SETTINGS;
         await writeLocalSettings(settings);
         return settings;
@@ -65,6 +70,37 @@ export const appSettingsService = {
           doc(db, FIRESTORE_COLLECTION_NAMES.APP_SETTINGS, 'global'),
           {
             autoAcceptNewBookingRequests: next.autoAcceptNewBookingRequests,
+            createdAt: next.createdAt,
+            updatedAt: next.updatedAt,
+          },
+          { merge: true },
+        ),
+      );
+    }
+
+    await writeLocalSettings(next);
+    return next;
+  },
+
+  async setDriverReportRecipients(
+    recipients: string[],
+  ): Promise<AppSettings> {
+    const current = await this.getSettings();
+    const timestamp = nowISO();
+    const next: AppSettings = {
+      ...current,
+      driverReportRecipients: recipients,
+      updatedAt: timestamp,
+      createdAt: current.createdAt ?? timestamp,
+    };
+
+    const db = getFirestoreDatabaseOrNull();
+    if (db) {
+      await executeWithFreshFirebaseSession(() =>
+        setDoc(
+          doc(db, FIRESTORE_COLLECTION_NAMES.APP_SETTINGS, 'global'),
+          {
+            driverReportRecipients: next.driverReportRecipients,
             createdAt: next.createdAt,
             updatedAt: next.updatedAt,
           },

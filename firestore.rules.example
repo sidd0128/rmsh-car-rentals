@@ -140,6 +140,12 @@ service cloud.firestore {
       allow read: if false;
     }
 
+    // Email jobs are created and processed only by trusted Cloud Functions and
+    // the Firebase Trigger Email extension.
+    match /mail/{messageId} {
+      allow read, write: if false;
+    }
+
     match /fines/{fineId} {
       allow read: if isAdmin() || isLinkedCustomer(resource.data.customerId);
       allow write: if isAdmin();

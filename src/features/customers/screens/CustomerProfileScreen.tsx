@@ -15,7 +15,10 @@ import { formatDate, formatDateTimeAmPm } from '@core/helpers/date';
 import { sortPaymentsByDueDate } from '@core/helpers/paymentInstallment';
 import { computeCustomerTotalPaid } from '@core/helpers/rentalPayments';
 import { rentalIsCurrent } from '@core/helpers/rentalStatus';
-import { SHOW_PAYMENTS_UI } from '@core/constants/features';
+import {
+  ENABLE_AUTOMATED_DRIVER_EMAILS,
+  SHOW_PAYMENTS_UI,
+} from '@core/constants/features';
 import { formatCurrency } from '@core/utils/currency';
 import { formatRentalEndDisplay } from '@core/helpers/rentalDisplay';
 import type { Rental } from '@core/types/domain';
@@ -53,6 +56,9 @@ import {
   billingFrequencyLabel,
   formatRentDueDaySummary,
 } from '@core/services/rentalBillingService';
+import { customerEmailService } from '../services/customerEmailService';
+import { customerNativeEmailService } from '../services/customerNativeEmailService';
+import { useAppSettingsStore } from '@features/dashboard/store/useAppSettingsStore';
 
 export const CustomerProfileScreen = () => {
   const { t } = useTranslation();
@@ -69,6 +75,9 @@ export const CustomerProfileScreen = () => {
   const fines = useFineStore(s => s.fines);
   const accidents = useAccidentStore(s => s.accidents);
   const cars = useCarStore(s => s.cars);
+  const driverEmailRecipients = useAppSettingsStore(
+    s => s.settings?.driverReportRecipients ?? [],
+  );
   const setRentalEndDate = useRentalStore(s => s.setRentalEndDate);
   const updateRentalRentDueDay = useRentalStore(s => s.updateRentalRentDueDay);
   const { hydrateAll } = useHydrateStores();
@@ -86,6 +95,7 @@ export const CustomerProfileScreen = () => {
   );
   const [rentDueDayPickerVisible, setRentDueDayPickerVisible] = useState(false);
   const [savingRentDueDay, setSavingRentDueDay] = useState(false);
+  const [sendingDriverEmail, setSendingDriverEmail] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -264,6 +274,48 @@ export const CustomerProfileScreen = () => {
     t,
     updateRentalRentDueDay,
   ]);
+
+  const handleSendDriverEmail = useCallback(async () => {
+    if (!customer) {
+      return;
+    }
+
+    setSendingDriverEmail(true);
+    try {
+      const recipientCount = await customerEmailService.sendCustomerReport(
+        customer.id,
+      );
+      Alert.alert(
+        t('customers.driverEmailQueuedTitle'),
+        t('customers.driverEmailQueuedMessage', { count: recipientCount }),
+      );
+    } catch (error) {
+      Alert.alert(
+        t('customers.driverEmailFailedTitle'),
+        error instanceof Error ? error.message : t('auth.errors.generic'),
+      );
+    } finally {
+      setSendingDriverEmail(false);
+    }
+  }, [customer, t]);
+
+  const handleOpenDriverEmailDraft = useCallback(async () => {
+    if (!customer) {
+      return;
+    }
+
+    try {
+      await customerNativeEmailService.openDraft(
+        customer,
+        driverEmailRecipients,
+      );
+    } catch (error) {
+      Alert.alert(
+        t('customers.driverEmailDraftFailedTitle'),
+        error instanceof Error ? error.message : t('auth.errors.generic'),
+      );
+    }
+  }, [customer, driverEmailRecipients, t]);
 
   if (!customer) {
     return (
@@ -584,6 +636,23 @@ export const CustomerProfileScreen = () => {
           />
         </ScreenSection>
 
+        {ENABLE_AUTOMATED_DRIVER_EMAILS ? (
+          <AppButton
+            label={t('customers.sendDriverDetailsEmail')}
+            variant="outline"
+            onPress={handleSendDriverEmail}
+            loading={sendingDriverEmail}
+            fullWidth
+            style={styles.emailBtn}
+          />
+        ) : null}
+        <AppButton
+          label={t('customers.openDriverEmailDraft')}
+          variant="outline"
+          onPress={handleOpenDriverEmailDraft}
+          fullWidth
+          style={styles.draftEmailBtn}
+        />
         <AppButton
           label={t('customers.editProfile')}
           variant="outline"
@@ -740,7 +809,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   editBtn: {
+    marginTop: spacing.md,
+  },
+  emailBtn: {
     marginTop: spacing.xl,
+  },
+  draftEmailBtn: {
+    marginTop: spacing.md,
   },
   rentalActions: {
     gap: spacing.md,

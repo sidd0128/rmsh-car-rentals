@@ -1,8 +1,15 @@
 const admin = require('firebase-admin');
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
+const { onCall } = require('firebase-functions/v2/https');
+const {
+  queueManualCustomerEmail,
+  queueNewCustomerEmail,
+} = require('./driverEmail');
 
 admin.initializeApp();
 
+// Keep the SMTP-backed workflow dormant until an email provider is configured.
+const ENABLE_AUTOMATED_DRIVER_EMAILS = false;
 const BOOKING_REQUEST_CHANNEL_ID = 'booking_requests';
 
 const chunk = (items, size) => {
@@ -111,3 +118,16 @@ exports.notifyAdminsOnBookingRequestCreated = onDocumentCreated(
     }
   },
 );
+
+if (ENABLE_AUTOMATED_DRIVER_EMAILS) {
+  exports.emailNewCustomerDetails = onDocumentCreated(
+    'customers/{customerId}',
+    async event => {
+      if (event.data) {
+        await queueNewCustomerEmail(event.data);
+      }
+    },
+  );
+
+  exports.sendCustomerReport = onCall(queueManualCustomerEmail);
+}

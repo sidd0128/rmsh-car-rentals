@@ -1,6 +1,6 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { List, SegmentedButtons, Switch, Text } from 'react-native-paper';
 import type { SettingsStackParamList } from '@app/navigation/types';
@@ -22,7 +22,7 @@ import { useFirebaseAuthStore } from '@features/auth/store/useFirebaseAuthStore'
 import { useAppSettingsStore } from '@features/dashboard/store/useAppSettingsStore';
 import { ScreenLayout } from '@shared/layouts/ScreenLayout';
 import { screenStyles } from '@shared/layouts/screenStyles';
-import { AppButton } from '@shared/ui';
+import { AppButton, AppInput } from '@shared/ui';
 
 type ListIconProps = Omit<React.ComponentProps<typeof List.Icon>, 'icon'>;
 
@@ -37,6 +37,18 @@ const accidentRecordsIcon = (props: ListIconProps) => (
 const securityLogIcon = (props: ListIconProps) => (
   <List.Icon {...props} icon="shield-alert-outline" />
 );
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const parseEmailRecipients = (value: string): string[] =>
+  Array.from(
+    new Set(
+      value
+        .split(/[\s,;]+/)
+        .map(email => email.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  );
 
 export const SettingsScreen = () => {
   const { t } = useTranslation();
@@ -60,6 +72,9 @@ export const SettingsScreen = () => {
   const setAutoAcceptNewBookingRequests = useAppSettingsStore(
     s => s.setAutoAcceptNewBookingRequests,
   );
+  const setDriverReportRecipients = useAppSettingsStore(
+    s => s.setDriverReportRecipients,
+  );
   const showSyncButton =
     firebaseConfigured && authStatus === 'authenticated' && hasPendingSync;
   const [wipingAll, setWipingAll] = useState(false);
@@ -67,6 +82,14 @@ export const SettingsScreen = () => {
   const [pushNotificationsEnabled, setPushNotificationsEnabled] =
     useState(false);
   const [savingPushPreference, setSavingPushPreference] = useState(false);
+  const [driverEmailInput, setDriverEmailInput] = useState('');
+  const [driverEmailError, setDriverEmailError] = useState<string>();
+
+  useEffect(() => {
+    setDriverEmailInput(
+      (appSettings?.driverReportRecipients ?? []).join('\n'),
+    );
+  }, [appSettings?.driverReportRecipients]);
 
   const formatCloudWipeSummary = (
     cloudSkipped: boolean,
@@ -189,6 +212,41 @@ export const SettingsScreen = () => {
       .finally(() => setSavingPushPreference(false));
   };
 
+  const handleSaveDriverEmailRecipients = () => {
+    const recipients = parseEmailRecipients(driverEmailInput);
+    const invalidRecipients = recipients.filter(
+      email => !emailPattern.test(email),
+    );
+    if (invalidRecipients.length > 0) {
+      setDriverEmailError(
+        t('settings.driverEmailInvalid', {
+          emails: invalidRecipients.join(', '),
+        }),
+      );
+      return;
+    }
+    if (recipients.length > 25) {
+      setDriverEmailError(t('settings.driverEmailTooMany'));
+      return;
+    }
+
+    setDriverEmailError(undefined);
+    setDriverReportRecipients(recipients)
+      .then(() => {
+        setDriverEmailInput(recipients.join('\n'));
+        Alert.alert(
+          t('settings.driverEmailSavedTitle'),
+          t('settings.driverEmailSavedMessage', { count: recipients.length }),
+        );
+      })
+      .catch(error => {
+        Alert.alert(
+          t('settings.driverEmailSaveFailedTitle'),
+          error instanceof Error ? error.message : t('auth.errors.generic'),
+        );
+      });
+  };
+
   return (
     <ScreenLayout onRefresh={handleSync} refreshing={isSyncing}>
       <Text style={typography.h2}>{t('settings.title')}</Text>
@@ -259,6 +317,39 @@ export const SettingsScreen = () => {
             }
           />
         </View>
+      </View>
+
+      <View
+        style={[
+          screenStyles.syncCard,
+          { backgroundColor: colors.surface, borderColor: colors.borderLight },
+        ]}
+      >
+        <Text style={typography.h3}>{t('settings.driverEmailTitle')}</Text>
+        <Text style={[styles.syncHint, { color: colors.textMuted }]}>
+          {t('settings.driverEmailDescription')}
+        </Text>
+        <AppInput
+          label={t('settings.driverEmailRecipients')}
+          value={driverEmailInput}
+          onChangeText={value => {
+            setDriverEmailInput(value);
+            setDriverEmailError(undefined);
+          }}
+          error={driverEmailError}
+          placeholder={t('settings.driverEmailPlaceholder')}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          multiline
+          disabled={!firebaseConfigured || authStatus !== 'authenticated'}
+        />
+        <AppButton
+          label={t('settings.saveDriverEmailRecipients')}
+          onPress={handleSaveDriverEmailRecipients}
+          loading={settingsSaving}
+          disabled={!firebaseConfigured || authStatus !== 'authenticated'}
+          fullWidth
+        />
       </View>
 
       <View

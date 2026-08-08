@@ -7,6 +7,7 @@ interface AppSettingsState {
   saving: boolean;
   hydrate: () => Promise<void>;
   setAutoAcceptNewBookingRequests: (enabled: boolean) => Promise<void>;
+  setDriverReportRecipients: (recipients: string[]) => Promise<void>;
 }
 
 export const useAppSettingsStore = create<AppSettingsState>(set => ({
@@ -23,6 +24,19 @@ export const useAppSettingsStore = create<AppSettingsState>(set => ({
     try {
       const settings = await appSettingsService.setAutoAcceptNewBookingRequests(
         enabled,
+      );
+      set({ settings, saving: false });
+    } catch (error) {
+      set({ saving: false });
+      throw error;
+    }
+  },
+
+  setDriverReportRecipients: async recipients => {
+    set({ saving: true });
+    try {
+      const settings = await appSettingsService.setDriverReportRecipients(
+        recipients,
       );
       set({ settings, saving: false });
     } catch (error) {

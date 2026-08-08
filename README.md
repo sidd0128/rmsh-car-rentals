@@ -30,6 +30,7 @@ Configure Firebase before cloud features: see [PROJECT_GUIDE.md](./PROJECT_GUIDE
 | [docs/FINE_DOCUMENT_AUTOFILL.md](./docs/FINE_DOCUMENT_AUTOFILL.md) | Fine document OCR/autofill flow |
 | [docs/IOS_CLIENT_BUILD.md](./docs/IOS_CLIENT_BUILD.md) | **First-time iOS build / TestFlight for clients** |
 | [docs/ANDROID_CLIENT_APK.md](./docs/ANDROID_CLIENT_APK.md) | **Build APK to send Android clients** |
+| [docs/DRIVER_DETAIL_EMAILS.md](./docs/DRIVER_DETAIL_EMAILS.md) | Configure automatic and manual driver-detail emails |
 | [firestore.rules.example](./firestore.rules.example) | Firestore security rules template |
 
 ## Tech stack (summary)

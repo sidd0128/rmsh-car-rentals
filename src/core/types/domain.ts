@@ -182,6 +182,7 @@ export interface BookingRequest {
 export interface AppSettings {
   id: 'global';
   autoAcceptNewBookingRequests: boolean;
+  driverReportRecipients: string[];
   createdAt?: string;
   updatedAt?: string;
 }
