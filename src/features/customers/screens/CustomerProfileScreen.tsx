@@ -96,6 +96,7 @@ export const CustomerProfileScreen = () => {
   const [rentDueDayPickerVisible, setRentDueDayPickerVisible] = useState(false);
   const [savingRentDueDay, setSavingRentDueDay] = useState(false);
   const [sendingDriverEmail, setSendingDriverEmail] = useState(false);
+  const [preparingDriverEmail, setPreparingDriverEmail] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -304,6 +305,7 @@ export const CustomerProfileScreen = () => {
       return;
     }
 
+    setPreparingDriverEmail(true);
     try {
       await customerNativeEmailService.openDraft(
         customer,
@@ -314,6 +316,8 @@ export const CustomerProfileScreen = () => {
         t('customers.driverEmailDraftFailedTitle'),
         error instanceof Error ? error.message : t('auth.errors.generic'),
       );
+    } finally {
+      setPreparingDriverEmail(false);
     }
   }, [customer, driverEmailRecipients, t]);
 
@@ -650,6 +654,7 @@ export const CustomerProfileScreen = () => {
           label={t('customers.openDriverEmailDraft')}
           variant="outline"
           onPress={handleOpenDriverEmailDraft}
+          loading={preparingDriverEmail}
           fullWidth
           style={styles.draftEmailBtn}
         />

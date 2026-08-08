@@ -1,8 +1,9 @@
 # Driver detail emails
 
 > Current status: SMTP-backed automatic delivery and the one-tap server send
-> action are disabled. The app currently exposes only **Open in email app**,
-> which does not require SMTP. Set `ENABLE_AUTOMATED_DRIVER_EMAILS` to `true`
+> action are disabled. The app currently exposes only **Email driver details
+> with images**, which does not require SMTP. Set
+> `ENABLE_AUTOMATED_DRIVER_EMAILS` to `true`
 > in both the mobile and Functions feature flags when the provider is ready.
 
 RMSH Rentals queues an email when a new driver (`customers` document) is
@@ -48,10 +49,11 @@ save. Addresses may be separated by commas, spaces, semicolons, or new lines.
   if Firebase retries the trigger.
 - Manual email: **Email driver details** on the driver profile queues a new job
   each time it is pressed.
-- Native draft: **Open in email app** creates a pre-addressed draft containing
-  all driver fields and Firebase image links. This works without SMTP, but the
-  user must tap Send. Standard `mailto:` drafts cannot portably attach binary
-  files across both iOS and Android, so images are included as download links.
+- Native draft: **Email driver details with images** downloads the Firebase
+  images into temporary app cache and opens the native sharing/email composer
+  with the real files attached. This works without SMTP, but the user chooses
+  an email app and taps Send. The previous attachment cache is removed before
+  each new draft is prepared.
 - If no recipients are configured, automatic delivery is skipped and manual
   delivery returns an actionable error.
 - Only authenticated administrators can invoke manual delivery. Mobile clients

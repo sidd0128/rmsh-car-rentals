@@ -236,7 +236,7 @@
     "driverEmailQueuedTitle": "Driver email queued",
     "driverEmailQueuedMessage": "The driver details and images will be emailed to {{count}} recipient(s).",
     "driverEmailFailedTitle": "Could not email driver details",
-    "openDriverEmailDraft": "Open in email app",
+    "openDriverEmailDraft": "Email driver details with images",
     "driverEmailDraftFailedTitle": "Could not open email app"
   },
   "rentals": {
@@ -424,7 +424,7 @@
     "bookingPushNotificationsDesc": "Show phone notifications when new booking requests arrive, including when the app is in the background.",
     "pushNotificationsFailedTitle": "Could not update push notifications",
     "driverEmailTitle": "Driver email recipients",
-    "driverEmailDescription": "These recipients are added to native email drafts. Enter one or more addresses separated by commas, spaces, or new lines.",
+    "driverEmailDescription": "These recipients are added to native email drafts with the driver images attached. Enter one or more addresses separated by commas, spaces, or new lines.",
     "driverEmailRecipients": "Recipient email addresses",
     "driverEmailPlaceholder": "operations@example.com\naccounts@example.com",
     "saveDriverEmailRecipients": "Save email recipients",
