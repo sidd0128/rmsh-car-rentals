@@ -1,3 +1,4 @@
+import { initializeFirebaseAppCheck } from '../../services/firebaseAppCheckService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FirebaseApp, getApp, getApps, initializeApp } from 'firebase/app';
 import {
@@ -34,6 +35,8 @@ export const initializeFirebaseAuth = (): Auth | null => {
 
   firebaseApp =
     getApps().length > 0 ? getApp() : initializeApp(FIREBASE_WEB_CONFIG);
+
+  initializeFirebaseAppCheck(firebaseApp);
 
   firebaseAuth = initializeAuth(firebaseApp, {
     persistence: getReactNativePersistence(AsyncStorage),

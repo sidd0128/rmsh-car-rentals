@@ -6,6 +6,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { layout } from '@app/theme/layout';
+import { spacing } from '@app/theme/spacing';
 import { Dialog, Portal, Text } from 'react-native-paper';
 
 interface AppDialogProps {
@@ -32,7 +34,7 @@ export const AppDialog = memo<AppDialogProps>(
     scrollable = false,
     style,
   }) => {
-    const { height } = useWindowDimensions();
+    const { width, height } = useWindowDimensions();
     const content = children ?? <Text>{message}</Text>;
 
     return (
@@ -42,7 +44,14 @@ export const AppDialog = memo<AppDialogProps>(
           dismissable={dismissOnBackdrop}
           dismissableBackButton={dismissOnBackdrop}
           onDismiss={dismissOnBackdrop ? onDismiss : () => undefined}
-          style={[styles.dialog, { maxHeight: height * 0.86 }, style]}
+          style={[
+            styles.dialog,
+            {
+              maxHeight: height * 0.86,
+              width: Math.min(width - spacing.xxl * 2, layout.dialogMaxWidth),
+            },
+            style,
+          ]}
         >
           {title ? <Dialog.Title>{title}</Dialog.Title> : null}
           {message || children ? (
@@ -71,6 +80,8 @@ export const AppDialog = memo<AppDialogProps>(
 const styles = StyleSheet.create({
   dialog: {
     overflow: 'hidden',
+    alignSelf: 'center',
+    marginHorizontal: spacing.xxl,
   },
   scrollWrapper: {
     flexShrink: 1,

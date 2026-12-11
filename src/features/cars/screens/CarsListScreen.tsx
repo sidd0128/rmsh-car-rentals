@@ -26,6 +26,7 @@ import {
   FilterBottomSheet,
   FilterBottomSheetRef,
 } from '@shared/bottomSheets/FilterBottomSheet';
+import { ListGridItem } from '@shared/layouts/ListGridItem';
 import { screenStyles } from '@shared/layouts/screenStyles';
 import { EmptyState, SearchHeader } from '@shared/ui';
 import { returnsSoonFilterDescription } from '@core/services/availabilityService';
@@ -50,7 +51,7 @@ export const CarsListScreen = () => {
   const setSearchQuery = useCarFilterStore(s => s.setSearchQuery);
   const filterRef = useRef<FilterBottomSheetRef>(null);
   const { hydrateAll } = useHydrateStores();
-  const { listNumColumns, horizontalPadding } = useDeviceLayout();
+  const { listNumColumns, listHorizontalPadding } = useDeviceLayout();
 
   const filterOptions = useMemo(
     (): { label: string; value: CarFilter }[] => [
@@ -105,26 +106,32 @@ export const CarsListScreen = () => {
   }, [filteredCars, payments]);
 
   const renderItem = useCallback(
-    ({ item }: { item: (typeof filteredCars)[0] }) => {
+    ({ item, index }: { item: (typeof filteredCars)[0]; index: number }) => {
       const customerId = item.currentBooking?.customerId;
       const customer = customers.find(c => c.id === customerId);
       return (
-        <CarCard
-          car={item}
-          customer={customer}
-          totalPaid={paidByCarId.get(item.id) ?? 0}
-          nextRentDue={nextRentByCarId.get(item.id)}
-          hidePaymentInfo={!SHOW_PAYMENTS_UI}
-          onPress={() => navigation.navigate('CarDetails', { carId: item.id })}
-        />
+        <ListGridItem index={index} columns={listNumColumns}>
+          <CarCard
+            car={item}
+            customer={customer}
+            totalPaid={paidByCarId.get(item.id) ?? 0}
+            nextRentDue={nextRentByCarId.get(item.id)}
+            hidePaymentInfo={!SHOW_PAYMENTS_UI}
+            onPress={() =>
+              navigation.navigate('CarDetails', { carId: item.id })
+            }
+          />
+        </ListGridItem>
       );
     },
-    [customers, navigation, nextRentByCarId, paidByCarId],
+    [customers, navigation, nextRentByCarId, paidByCarId, listNumColumns],
   );
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.toolbar, { paddingHorizontal: horizontalPadding }]}>
+      <View
+        style={[styles.toolbar, { paddingHorizontal: listHorizontalPadding }]}
+      >
         <SearchHeader
           value={searchQuery}
           onChangeText={setSearchQuery}
@@ -151,7 +158,7 @@ export const CarsListScreen = () => {
           key={`cars-${listNumColumns}`}
           contentContainerStyle={[
             screenStyles.listContent,
-            { paddingHorizontal: horizontalPadding },
+            { paddingHorizontal: listHorizontalPadding },
           ]}
           onRefresh={hydrateAll}
           refreshing={false}
@@ -173,7 +180,7 @@ export const CarsListScreen = () => {
         icon="plus"
         style={[
           styles.fab,
-          { right: horizontalPadding, backgroundColor: colors.primary },
+          { right: listHorizontalPadding, backgroundColor: colors.primary },
         ]}
         onPress={() => navigation.navigate('CarForm', {})}
         color={colors.textInverse}

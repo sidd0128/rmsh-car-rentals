@@ -33,15 +33,17 @@ interface StatusBadgeProps {
   variant?: BadgeVariant;
 }
 
-export const StatusBadge = memo<StatusBadgeProps>(({ label, variant = 'default' }) => {
-  const { colors } = useThemeContext();
-  const s = getVariantStyles(colors)[variant];
-  return (
-    <View style={[styles.badge, { backgroundColor: s.bg }]}>
-      <Text style={[styles.text, { color: s.text }]}>{label}</Text>
-    </View>
-  );
-});
+export const StatusBadge = memo<StatusBadgeProps>(
+  ({ label, variant = 'default' }) => {
+    const { colors } = useThemeContext();
+    const s = getVariantStyles(colors)[variant];
+    return (
+      <View style={[styles.badge, { backgroundColor: s.bg }]}>
+        <Text style={[styles.text, { color: s.text }]}>{label}</Text>
+      </View>
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   badge: {
@@ -49,6 +51,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     borderRadius: radius.full,
     alignSelf: 'flex-start',
+    maxWidth: '100%',
+    flexShrink: 1,
   },
   text: { fontSize: 11, fontWeight: '600' },
 });

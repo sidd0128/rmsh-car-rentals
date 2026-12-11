@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
 import { useThemeContext } from '@contextApis/theme/useThemeContext';
 import i18n from '@core/i18n';
+import { AccountLinkReviewsScreen } from '@features/accountLinks/screens/AccountLinkReviewsScreen';
 import { BookingRequestsScreen } from '@features/bookingRequests/screens/BookingRequestsScreen';
 import { DashboardScreen } from '@features/dashboard/screens/DashboardScreen';
 import { RentDueScreen } from '@features/rentDue/screens/RentDueScreen';
@@ -27,6 +28,15 @@ export const DashboardStack = () => {
         options={{
           headerShown: true,
           title: i18n.t('navigation.bookingRequests'),
+          headerBackTitle: i18n.t('navigation.dashboard'),
+        }}
+      />
+      <Stack.Screen
+        name="AccountLinkReviews"
+        component={AccountLinkReviewsScreen}
+        options={{
+          headerShown: true,
+          title: i18n.t('navigation.profileLinks'),
           headerBackTitle: i18n.t('navigation.dashboard'),
         }}
       />

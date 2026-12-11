@@ -47,6 +47,7 @@
     "addCustomer": "Add Customer",
     "rentDue": "Rent due",
     "bookingRequests": "Booking requests",
+    "profileLinks": "Profile links",
     "fines": "Fines",
     "fineDetails": "Fine details",
     "editFine": "Edit fine",
@@ -104,6 +105,7 @@
     "upcomingBookings": "Upcoming Bookings",
     "customers": "Customers",
     "newBookingRequests": "New booking requests",
+    "profileLinks": "Profile links to review",
     "rentDue": "Rent due",
     "recentBookings": "Recent Bookings",
     "recentBookingsHint": "{{count}} most recently created bookings",
@@ -261,7 +263,9 @@
     "noSignedDocuments": "No signed rental agreement uploaded yet.",
     "uploadedAt": "Uploaded {{datetime}}",
     "openFailedTitle": "Could not open document",
-    "openFailedMessage": "This signed agreement link cannot be opened on this device."
+    "openFailedMessage": "This signed agreement link cannot be opened on this device.",
+    "loadingPrivate": "Loading signed agreements…",
+    "retryPrivate": "Could not load signed agreements. Retry"
   },
   "history": {
     "title": "Rental history",
@@ -573,6 +577,39 @@
         }
       }
     }
+  },
+  "accountLinks": {
+    "title": "Profile links",
+    "subtitle": "Choose the existing customer this login belongs to, or decline it. Neither action creates a customer.",
+    "emptyTitle": "No profile links to review",
+    "emptyDescription": "A request appears here when a signup email and licence point at different customers, or when a profile is disabled.",
+    "pending": "Needs review",
+    "declined": "Declined",
+    "declinedSection": "Declined",
+    "submittedLicence": "Licence entered: {{licence}}",
+    "conflictingReason": "The email and the licence belong to different customers. Link one existing profile, or decline the login.",
+    "emailOnlyReason": "The email matched this profile, but the licence did not. Linking keeps this customer's record and history.",
+    "disabledReason": "This profile is disabled, so the login was not linked.",
+    "emailMatches": "Email matches: {{email}}",
+    "emailDiffers": "Email on profile: {{email}}",
+    "emailEmpty": "No email stored on this profile",
+    "licenceMatches": "Licence matches: {{licence}}",
+    "licenceDiffers": "Licence on profile: {{licence}}",
+    "licenceEmpty": "No licence stored on this profile",
+    "unnamedCustomer": "Unnamed customer",
+    "blacklisted": "Blacklisted",
+    "linkProfile": "Link this profile",
+    "decline": "Decline",
+    "approveTitle": "Link this login?",
+    "approveMessage": "Link this login to {{name}}. Their existing rentals, payments, and fines stay on this profile. No new customer is created.",
+    "declineTitle": "Decline this login?",
+    "declineMessage": "This login will not be linked, and no customer is created. You can still link one of these profiles later.",
+    "loginRemoved": "This login no longer exists. Decline it, or ask the customer to sign in again.",
+    "profileDisabled": "This profile is disabled. Enable the customer before linking.",
+    "alreadyClaimed": "This profile is already linked to a different login.",
+    "customerMissing": "This customer record no longer exists.",
+    "actionFailedTitle": "Could not update profile link",
+    "retry": "Try again"
   },
   "bookingRequests": {
     "title": "Booking requests",

@@ -170,13 +170,14 @@ export const CarRentalHistoryScreen = () => {
             duration: formatRentalDurationWeeks(rental.startDate, rental.endDate),
           })}
         </Text>
-        {rental.rentalAgreement?.signedDocuments?.length ? (
+        {rental.id ? (
           <View style={styles.signedAgreementWrap}>
             <Text style={typography.bodySmall}>
               {t('rentalAgreements.signedRentalAgreement')}
             </Text>
             <SignedRentalAgreementDocuments
-              documents={rental.rentalAgreement.signedDocuments}
+              rentalId={rental.id}
+              documents={rental.rentalAgreement?.signedDocuments ?? []}
             />
           </View>
         ) : null}

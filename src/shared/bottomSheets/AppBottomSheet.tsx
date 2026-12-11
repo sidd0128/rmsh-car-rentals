@@ -5,7 +5,12 @@ import {
   BottomSheetScrollView,
   BottomSheetView,
 } from '@gorhom/bottom-sheet';
-import React, { forwardRef, useCallback, useImperativeHandle, useMemo } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useMemo,
+} from 'react';
 import { StyleSheet } from 'react-native';
 import { spacing } from '@app/theme/spacing';
 import { radius } from '@app/theme/radius';
@@ -27,11 +32,17 @@ interface AppBottomSheetProps {
   scrollable?: boolean;
 }
 
-export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>(
-  ({ children, snapPoints: snapPointsProp, onDismiss, scrollable = false }, ref) => {
+export const AppBottomSheet = forwardRef<
+  AppBottomSheetRef,
+  AppBottomSheetProps
+>(
+  (
+    { children, snapPoints: snapPointsProp, onDismiss, scrollable = false },
+    ref,
+  ) => {
     const { ref: sheetRef, open, close } = useBottomSheetModal();
     const { colors } = useThemeContext();
-    const { horizontalPadding } = useDeviceLayout();
+    const { horizontalPadding, sheetHorizontalInset } = useDeviceLayout();
     const { topInset, bottomInset, maxSnapPoint, contentBottomPadding } =
       useBottomSheetLayoutMetrics();
 
@@ -79,6 +90,7 @@ export const AppBottomSheet = forwardRef<AppBottomSheetRef, AppBottomSheetProps>
         enablePanDownToClose
         backdropComponent={renderBackdrop}
         onDismiss={onDismiss}
+        style={{ marginHorizontal: sheetHorizontalInset }}
         topInset={topInset}
         bottomInset={bottomInset}
         keyboardBehavior="interactive"

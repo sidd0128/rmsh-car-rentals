@@ -553,15 +553,10 @@ export const CustomerProfileScreen = () => {
         </ScreenSection>
 
         <ScreenSection title={t('rentalAgreements.signedRentalAgreements')}>
-          {customerRentals.some(
-            rental => rental.rentalAgreement?.signedDocuments?.length,
-          ) ? (
+          {customerRentals.length > 0 ? (
             customerRentals.map(rental => {
               const signedDocuments =
                 rental.rentalAgreement?.signedDocuments ?? [];
-              if (!signedDocuments.length) {
-                return null;
-              }
 
               const rentalCar = carsById.get(rental.carId);
               return (
@@ -590,7 +585,7 @@ export const CustomerProfileScreen = () => {
                       end: formatRentalEndDisplay(rental.endDate),
                     })}
                   </Text>
-                  <SignedRentalAgreementDocuments documents={signedDocuments} />
+                  <SignedRentalAgreementDocuments rentalId={rental.id} documents={signedDocuments} />
                 </View>
               );
             })

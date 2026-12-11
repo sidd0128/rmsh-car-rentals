@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "537947398688",
+    "project_id": "rmsh-rentals-b7655",
+    "storage_bucket": "rmsh-rentals-b7655.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:537947398688:android:5b98b6f028589e6b111245",
+        "android_client_info": {
+          "package_name": "com.rmshrentals"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "537947398688-ej02pgrdvi5ia1g6a7es015rg5rhcs4t.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD4e1tQPWUXjBnLvw6dXgnfuZfcZlJ-EGc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "537947398688-ej02pgrdvi5ia1g6a7es015rg5rhcs4t.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "537947398688-mmp2reblisr60ncc4sia6of2vjdi89ib.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.rmshr.rentals"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

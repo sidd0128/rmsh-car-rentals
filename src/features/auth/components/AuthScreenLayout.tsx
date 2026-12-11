@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { APP_LOGO } from '@core/constants/assets';
 import { useDeviceLayout } from '@core/hooks/useDeviceLayout';
+import { layout } from '@app/theme/layout';
 import { radius, shadows, spacing, typography } from '@app/theme';
 import { useThemeContext } from '@contextApis/theme/useThemeContext';
 
@@ -34,11 +35,16 @@ interface AuthScreenLayoutProps {
 export const AuthScreenLayout = memo<AuthScreenLayoutProps>(
   ({ title, subtitle, children, banner, showBack, onBackPress, footer }) => {
     const insets = useSafeAreaInsets();
-    const { horizontalPadding, contentMaxWidth } = useDeviceLayout();
+    const { horizontalPadding } = useDeviceLayout();
     const { colors } = useThemeContext();
 
     return (
-      <View style={[styles.root, { paddingTop: insets.top, backgroundColor: colors.background }]}>
+      <View
+        style={[
+          styles.root,
+          { paddingTop: insets.top, backgroundColor: colors.background },
+        ]}
+      >
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -55,26 +61,38 @@ export const AuthScreenLayout = memo<AuthScreenLayoutProps>(
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <View style={[styles.inner, { maxWidth: contentMaxWidth }]}>
+            <View style={[styles.inner, { maxWidth: layout.authMaxWidth }]}>
               {showBack && onBackPress ? (
                 <Pressable
                   onPress={onBackPress}
-                  style={({ pressed }) => [styles.backRow, pressed && styles.pressed]}
+                  style={({ pressed }) => [
+                    styles.backRow,
+                    pressed && styles.pressed,
+                  ]}
                   accessibilityRole="button"
                   accessibilityLabel="Go back"
                 >
                   <Icon name="arrow-left" size={22} color={colors.primary} />
-                  <Text style={[styles.backLabel, { color: colors.primary }]}>Back to sign in</Text>
+                  <Text style={[styles.backLabel, { color: colors.primary }]}>
+                    Back to sign in
+                  </Text>
                 </Pressable>
               ) : null}
 
-              <View style={[styles.brandSection, showBack && styles.brandSectionCompact]}>
+              <View
+                style={[
+                  styles.brandSection,
+                  showBack && styles.brandSectionCompact,
+                ]}
+              >
                 <Image
                   source={APP_LOGO}
                   style={styles.logoImage}
                   accessibilityLabel="RMSH Rentals logo"
                 />
-                <Text style={[styles.brandTagline, { color: colors.textSecondary }]}>
+                <Text
+                  style={[styles.brandTagline, { color: colors.textSecondary }]}
+                >
                   Car rental management
                 </Text>
               </View>
@@ -85,11 +103,16 @@ export const AuthScreenLayout = memo<AuthScreenLayoutProps>(
                 style={[
                   styles.card,
                   shadows.md,
-                  { backgroundColor: colors.surface, borderColor: colors.borderLight },
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.borderLight,
+                  },
                 ]}
               >
                 <Text style={styles.cardTitle}>{title}</Text>
-                <Text style={[styles.cardSubtitle, { color: colors.textSecondary }]}>
+                <Text
+                  style={[styles.cardSubtitle, { color: colors.textSecondary }]}
+                >
                   {subtitle}
                 </Text>
                 <View style={styles.formFields}>{children}</View>

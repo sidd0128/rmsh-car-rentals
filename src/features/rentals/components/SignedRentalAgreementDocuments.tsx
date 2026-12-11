@@ -7,10 +7,14 @@ import { useThemeContext } from '@contextApis/theme/useThemeContext';
 import { formatDateTimeAmPm } from '@core/helpers/date';
 import { useTranslation } from '@core/i18n';
 import type { RentalAgreementUpload } from '@core/types/domain';
+import { usePrivateAgreements } from '../hooks/usePrivateAgreements';
+import { privateAgreementService } from '../services/privateAgreementService';
+import { AppButton } from '@shared/ui';
 import { ImageSlider } from '@shared/media';
 
 interface SignedRentalAgreementDocumentsProps {
   documents: RentalAgreementUpload[];
+  rentalId: string;
 }
 
 const documentIsImage = (document: RentalAgreementUpload): boolean =>
@@ -24,7 +28,8 @@ const documentLabel = (document: RentalAgreementUpload, index: number): string =
   document.fileName || `Signed agreement ${index + 1}`;
 
 export const SignedRentalAgreementDocuments = memo<SignedRentalAgreementDocumentsProps>(
-  ({ documents }) => {
+  ({ documents, rentalId }) => {
+    const { agreements, loading, failed, retry } = usePrivateAgreements(rentalId);
     const { t } = useTranslation();
     const { colors } = useThemeContext();
     const imageDocuments = useMemo(
@@ -49,7 +54,12 @@ export const SignedRentalAgreementDocuments = memo<SignedRentalAgreementDocument
       await Linking.openURL(document.url);
     };
 
-    if (!documents.length) {
+    const openPrivate = async (id: string) => {
+      try { const { url } = await privateAgreementService.download(id); await Linking.openURL(url); }
+      catch { Alert.alert(t('rentalAgreements.openFailedTitle'), t('rentalAgreements.openFailedMessage')); }
+    };
+
+    if (!documents.length && !agreements.length && !loading && !failed) {
       return (
         <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>
           {t('rentalAgreements.noSignedDocuments')}
@@ -59,6 +69,11 @@ export const SignedRentalAgreementDocuments = memo<SignedRentalAgreementDocument
 
     return (
       <View style={styles.wrap}>
+        {loading && <Text>{t('rentalAgreements.loadingPrivate')}</Text>}
+        {failed && <AppButton label={t('rentalAgreements.retryPrivate')} variant="outline" onPress={retry} />}
+        {agreements.map(agreement => <AppButton key={agreement.agreementId}
+          label={`${t('rentalAgreements.signedRentalAgreement')} · ${formatDateTimeAmPm(agreement.signedAt)}`}
+          variant="outline" onPress={() => openPrivate(agreement.agreementId)} />)}
         {imageDocuments.length ? (
           <ImageSlider
             images={imageDocuments.map(document => document.url)}

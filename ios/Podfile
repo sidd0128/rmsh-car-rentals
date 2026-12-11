@@ -5,6 +5,9 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
+# Firebase 12.15 App Check has a CocoaPods reCAPTCHA compilation defect.
+# Stay on Firebase 12 with its patched CocoaPods release.
+$FirebaseSDKVersion = '12.19.3'
 platform :ios, '15.5'
 prepare_react_native_project!
 
@@ -16,6 +19,7 @@ end
 
 target 'RMSHRentals' do
   pod 'GoogleUtilities', :modular_headers => true
+  pod 'RecaptchaInterop', :modular_headers => true
 
   config = use_native_modules!
 
@@ -32,6 +36,25 @@ target 'RMSHRentals' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # RN 0.85 may restore Release artifacts without a configuration marker.
+    # Force the first build to choose its actual Debug/Release binaries.
+    ['React-Core-prebuilt', 'ReactNativeDependencies'].each do |artifact|
+      directory = File.join(installer.sandbox.root, artifact)
+      marker = File.join(directory, '.last_build_configuration')
+      File.write(marker, 'Unknown') if File.directory?(directory) && !File.exist?(marker)
+    end
+
+    # Resource bundles (PrivacyInfo, AsyncStorage_resources, etc.) keep the
+    # podspec deployment target. Xcode only accepts 15.0+, so raise anything lower.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        deployment_target = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        next if deployment_target.nil? || deployment_target.to_f >= 15.0
+
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
+      end
+    end
 
     app_root = File.expand_path('..', __dir__)
     hermes_cli_path = File.join(

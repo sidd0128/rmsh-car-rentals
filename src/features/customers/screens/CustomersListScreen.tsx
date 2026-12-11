@@ -11,6 +11,7 @@ import { useDeviceLayout } from '@core/hooks/useDeviceLayout';
 import { SHOW_PAYMENTS_UI } from '@core/constants/features';
 import { formatRentalEndDisplay } from '@core/helpers/rentalDisplay';
 import { useHydrateStores } from '@core/hooks/useHydrateStores';
+import { ListGridItem } from '@shared/layouts/ListGridItem';
 import { screenStyles } from '@shared/layouts/screenStyles';
 import { EmptyState, SearchHeader, StatusBadge } from '@shared/ui';
 import { useCustomerStore } from '../store/useCustomerStore';
@@ -43,7 +44,7 @@ const CustomerRow = ({
       style={[styles.card, shadows.sm, { backgroundColor: colors.surface }]}
     >
       <View style={styles.cardHeader}>
-        <Text style={typography.h4}>{customer.name}</Text>
+        <Text style={[typography.h4, styles.name]}>{customer.name}</Text>
         {SHOW_PAYMENTS_UI ? (
           <CustomerListPaymentBadge
             customerId={customerId}
@@ -87,23 +88,27 @@ export const CustomersListScreen = () => {
   const searchQuery = useCustomerStore(s => s.searchQuery);
   const setSearchQuery = useCustomerStore(s => s.setSearchQuery);
   const { hydrateAll } = useHydrateStores();
-  const { listNumColumns, horizontalPadding } = useDeviceLayout();
+  const { listNumColumns, listHorizontalPadding } = useDeviceLayout();
 
   const renderItem = useCallback(
-    ({ item }: { item: (typeof filtered)[0] }) => (
-      <CustomerRow
-        customerId={item.id}
-        onPress={() =>
-          navigation.navigate('CustomerProfile', { customerId: item.id })
-        }
-      />
+    ({ item, index }: { item: (typeof filtered)[0]; index: number }) => (
+      <ListGridItem index={index} columns={listNumColumns}>
+        <CustomerRow
+          customerId={item.id}
+          onPress={() =>
+            navigation.navigate('CustomerProfile', { customerId: item.id })
+          }
+        />
+      </ListGridItem>
     ),
-    [navigation],
+    [navigation, listNumColumns],
   );
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.toolbar, { paddingHorizontal: horizontalPadding }]}>
+      <View
+        style={[styles.toolbar, { paddingHorizontal: listHorizontalPadding }]}
+      >
         <SearchHeader
           value={searchQuery}
           onChangeText={setSearchQuery}
@@ -119,7 +124,7 @@ export const CustomersListScreen = () => {
           key={`customers-${listNumColumns}`}
           contentContainerStyle={[
             screenStyles.listContent,
-            { paddingHorizontal: horizontalPadding },
+            { paddingHorizontal: listHorizontalPadding },
           ]}
           onRefresh={hydrateAll}
           refreshing={false}
@@ -132,7 +137,7 @@ export const CustomersListScreen = () => {
         icon="plus"
         style={[
           styles.fab,
-          { right: horizontalPadding, backgroundColor: colors.primary },
+          { right: listHorizontalPadding, backgroundColor: colors.primary },
         ]}
         onPress={() => navigation.navigate('CustomerForm', {})}
         color={colors.textInverse}
@@ -152,12 +157,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: spacing.lg,
     marginBottom: spacing.md,
-    marginHorizontal: spacing.xs,
   },
+  name: { flexShrink: 1, maxWidth: '100%' },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
     marginBottom: spacing.sm,
   },
   fab: {

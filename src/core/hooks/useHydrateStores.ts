@@ -2,6 +2,7 @@
  * Loads all domain Zustand stores from repositories in parallel (call after cloud sync).
  */
 import { useCallback } from 'react';
+import { useAccountLinkReviewStore } from '@features/accountLinks/store/useAccountLinkReviewStore';
 import { useAccidentStore } from '@features/accidents/store/useAccidentStore';
 import { useBookingRequestStore } from '@features/bookingRequests/store/useBookingRequestStore';
 import { useCarStore } from '@features/cars/store/useCarStore';
@@ -22,6 +23,7 @@ export const useHydrateStores = () => {
       useAccidentStore.getState().hydrate(),
       usePaymentStore.getState().hydrate(),
       useBookingRequestStore.getState().hydrate(),
+      useAccountLinkReviewStore.getState().hydrate(),
       useDeletionAuditLogStore.getState().hydrate(),
       useAppSettingsStore.getState().hydrate(),
     ]);

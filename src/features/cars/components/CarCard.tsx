@@ -22,62 +22,64 @@ interface CarCardProps {
 
 export const CarCard = memo<CarCardProps>(
   ({ car, customer, totalPaid, nextRentDue, hidePaymentInfo, onPress }) => {
-  const { colors } = useThemeContext();
-  const { t } = useTranslation();
-  const badge = carStatusToBadge(car.status);
-  const imageUri = car.images[0];
+    const { colors } = useThemeContext();
+    const { t } = useTranslation();
+    const badge = carStatusToBadge(car.status);
+    const imageUri = car.images[0];
 
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.card, shadows.md, { backgroundColor: colors.surface }]}
-    >
-      {imageUri ? (
-        <Image
-          source={{ uri: imageUri }}
-          style={styles.image}
-          onError={() => reportImageLoadError(imageUri, 'CarCard')}
-        />
-      ) : (
-        <View style={[styles.image, { backgroundColor: colors.borderLight }]} />
-      )}
-      <View style={styles.body}>
-        <View style={styles.header}>
-          <Text style={typography.h4}>{car.name}</Text>
-          <StatusBadge label={badge.label} variant={badge.variant} />
-        </View>
-        <Text style={typography.bodySmall}>
-          {car.brand} {car.model} · {car.numberPlate}
-        </Text>
-        {!hidePaymentInfo && nextRentDue ? (
-          <Text style={[styles.nextRent, { color: colors.warning }]}>
-            {t('cars.nextRent', {
-              amount: formatCurrency(nextRentDue.amount),
-              date: formatDate(nextRentDue.dueDate),
-            })}
-          </Text>
-        ) : null}
-        {customer ? (
-          <Text style={styles.customer}>
-            {t('cars.rentedBy', { name: customer.name })}
-          </Text>
-        ) : car.futureBookings[0] ? (
-          <Text style={styles.customer}>
-            {t('cars.nextBooking', {
-              date: formatDate(car.futureBookings[0].startDate),
-            })}
-          </Text>
+    return (
+      <Pressable
+        onPress={onPress}
+        style={[styles.card, shadows.md, { backgroundColor: colors.surface }]}
+      >
+        {imageUri ? (
+          <Image
+            source={{ uri: imageUri }}
+            style={styles.image}
+            onError={() => reportImageLoadError(imageUri, 'CarCard')}
+          />
         ) : (
-          <Text style={styles.customer}>{t('cars.availableNow')}</Text>
+          <View
+            style={[styles.image, { backgroundColor: colors.borderLight }]}
+          />
         )}
-        {!hidePaymentInfo ? (
-          <Text style={[styles.earnings, { color: colors.primary }]}>
-            {t('cars.earned', { amount: formatCurrency(totalPaid) })}
+        <View style={styles.body}>
+          <View style={styles.header}>
+            <Text style={[typography.h4, styles.name]}>{car.name}</Text>
+            <StatusBadge label={badge.label} variant={badge.variant} />
+          </View>
+          <Text style={typography.bodySmall}>
+            {car.brand} {car.model} · {car.numberPlate}
           </Text>
-        ) : null}
-      </View>
-    </Pressable>
-  );
+          {!hidePaymentInfo && nextRentDue ? (
+            <Text style={[styles.nextRent, { color: colors.warning }]}>
+              {t('cars.nextRent', {
+                amount: formatCurrency(nextRentDue.amount),
+                date: formatDate(nextRentDue.dueDate),
+              })}
+            </Text>
+          ) : null}
+          {customer ? (
+            <Text style={styles.customer}>
+              {t('cars.rentedBy', { name: customer.name })}
+            </Text>
+          ) : car.futureBookings[0] ? (
+            <Text style={styles.customer}>
+              {t('cars.nextBooking', {
+                date: formatDate(car.futureBookings[0].startDate),
+              })}
+            </Text>
+          ) : (
+            <Text style={styles.customer}>{t('cars.availableNow')}</Text>
+          )}
+          {!hidePaymentInfo ? (
+            <Text style={[styles.earnings, { color: colors.primary }]}>
+              {t('cars.earned', { amount: formatCurrency(totalPaid) })}
+            </Text>
+          ) : null}
+        </View>
+      </Pressable>
+    );
   },
 );
 
@@ -89,10 +91,13 @@ const styles = StyleSheet.create({
   },
   image: { width: '100%', height: 140 },
   body: { padding: spacing.lg },
+  name: { flexShrink: 1, maxWidth: '100%' },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
     marginBottom: spacing.xs,
   },
   customer: { ...typography.bodySmall, marginTop: spacing.xs },

@@ -16,7 +16,9 @@ ios/certificates/
 *.p8
 *.cer
 *.mobileprovision
-ios/GoogleService-Info copy.plist
+*.provisionprofile
+*copy.json
+*copy.plist
 
 # Node
 node_modules/

@@ -11,6 +11,7 @@ import { useDeviceLayout } from '@core/hooks/useDeviceLayout';
 import { useHydrateStores } from '@core/hooks/useHydrateStores';
 import { useCustomerStore } from '@features/customers/store/useCustomerStore';
 import { CarCard } from '@features/cars/components/CarCard';
+import { ListGridItem } from '@shared/layouts/ListGridItem';
 import { screenStyles } from '@shared/layouts/screenStyles';
 import { EmptyState, SearchHeader } from '@shared/ui';
 import { useHistoryFilteredCars } from '../hooks/useHistoryFilteredCars';
@@ -24,26 +25,28 @@ export const HistoryCarsListScreen = () => {
   const filteredCars = useHistoryFilteredCars(searchQuery);
   const customers = useCustomerStore(s => s.customers);
   const { hydrateAll } = useHydrateStores();
-  const { listNumColumns, horizontalPadding } = useDeviceLayout();
+  const { listNumColumns, listHorizontalPadding } = useDeviceLayout();
   const insets = useSafeAreaInsets();
 
   const renderItem = useCallback(
-    ({ item }: { item: (typeof filteredCars)[0] }) => {
+    ({ item, index }: { item: (typeof filteredCars)[0]; index: number }) => {
       const customerId = item.currentBooking?.customerId;
       const customer = customers.find(c => c.id === customerId);
       return (
-        <CarCard
-          car={item}
-          customer={customer}
-          totalPaid={0}
-          hidePaymentInfo
-          onPress={() =>
-            navigation.navigate('CarRentalHistory', { carId: item.id })
-          }
-        />
+        <ListGridItem index={index} columns={listNumColumns}>
+          <CarCard
+            car={item}
+            customer={customer}
+            totalPaid={0}
+            hidePaymentInfo
+            onPress={() =>
+              navigation.navigate('CarRentalHistory', { carId: item.id })
+            }
+          />
+        </ListGridItem>
       );
     },
-    [customers, navigation],
+    [customers, navigation, listNumColumns],
   );
 
   return (
@@ -52,7 +55,7 @@ export const HistoryCarsListScreen = () => {
         style={[
           styles.toolbar,
           {
-            paddingHorizontal: horizontalPadding,
+            paddingHorizontal: listHorizontalPadding,
             paddingTop: insets.top + spacing.md,
           },
         ]}
@@ -70,9 +73,10 @@ export const HistoryCarsListScreen = () => {
         renderItem={renderItem}
         keyExtractor={item => item.id}
         numColumns={listNumColumns}
+        key={`history-${listNumColumns}`}
         contentContainerStyle={[
           screenStyles.listContent,
-          { paddingHorizontal: horizontalPadding },
+          { paddingHorizontal: listHorizontalPadding },
         ]}
         onRefresh={hydrateAll}
         refreshing={false}

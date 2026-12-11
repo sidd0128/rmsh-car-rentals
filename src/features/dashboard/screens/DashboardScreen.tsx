@@ -30,6 +30,7 @@ import { useRentalStore } from '@features/rentals/store/useRentalStore';
 import { ScreenLayout } from '@shared/layouts/ScreenLayout';
 import { screenStyles } from '@shared/layouts/screenStyles';
 import { StatCard } from '../components/StatCard';
+import { useAccountLinkReviewStore } from '@features/accountLinks/store/useAccountLinkReviewStore';
 import { getPendingBookingRequestCount } from '@features/bookingRequests/helpers/bookingRequestSelectors';
 import { useBookingRequestStore } from '@features/bookingRequests/store/useBookingRequestStore';
 import dayjs from 'dayjs';
@@ -51,6 +52,7 @@ export const DashboardScreen = () => {
   const rentals = useRentalStore(s => s.rentals);
   const payments = usePaymentStore(s => s.payments);
   const bookingRequests = useBookingRequestStore(s => s.bookingRequests);
+  const profileLinkReviews = useAccountLinkReviewStore(s => s.reviews);
   const { hydrateAll } = useHydrateStores();
 
   const stats = useMemo(() => {
@@ -69,6 +71,9 @@ export const DashboardScreen = () => {
       .slice(0, RECENT_BOOKINGS_LIMIT);
     const pendingBookingRequests =
       getPendingBookingRequestCount(bookingRequests);
+    const pendingProfileLinks = profileLinkReviews.filter(
+      review => review.status === 'pending',
+    ).length;
     const rentRosterCount = getRentDayRosterItems(rentals, payments).length;
 
     return {
@@ -78,9 +83,10 @@ export const DashboardScreen = () => {
       returningSoon,
       recent,
       pendingBookingRequests,
+      pendingProfileLinks,
       rentRosterCount,
     };
-  }, [bookingRequests, cars, payments, rentals]);
+  }, [bookingRequests, cars, payments, profileLinkReviews, rentals]);
 
   const onRefresh = useCallback(() => hydrateAll(), [hydrateAll]);
 
@@ -126,6 +132,12 @@ export const DashboardScreen = () => {
           value={stats.pendingBookingRequests}
           accent={colors.primary}
           onPress={() => navigation.navigate('BookingRequests')}
+        />
+        <StatCard
+          label={t('dashboard.profileLinks')}
+          value={stats.pendingProfileLinks}
+          accent={colors.warning}
+          onPress={() => navigation.navigate('AccountLinkReviews')}
         />
         <StatCard
           label={t('dashboard.rentDue')}

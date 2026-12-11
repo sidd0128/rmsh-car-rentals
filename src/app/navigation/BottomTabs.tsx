@@ -6,6 +6,8 @@ import {
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { layout } from '@app/theme/layout';
 import { spacing } from '@app/theme';
 import { useThemeContext } from '@contextApis/theme/useThemeContext';
 import i18n from '@core/i18n';
@@ -62,6 +64,7 @@ const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
 export const BottomTabs = () => {
   const { colors } = useThemeContext();
   const { isTablet } = useDeviceLayout();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tab.Navigator
@@ -77,7 +80,13 @@ export const BottomTabs = () => {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
           borderTopWidth: StyleSheet.hairlineWidth,
-          ...(isTablet ? { height: 72, paddingBottom: spacing.sm } : null),
+          ...(isTablet
+            ? {
+                height:
+                  layout.tabBarHeight + Math.max(insets.bottom, spacing.sm),
+                paddingBottom: Math.max(insets.bottom, spacing.sm),
+              }
+            : null),
         },
         sceneStyle: { backgroundColor: colors.background },
       }}

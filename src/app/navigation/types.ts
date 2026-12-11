@@ -33,6 +33,7 @@ export type DashboardStackParamList = {
   DashboardHome: undefined;
   RentDue: undefined;
   BookingRequests: undefined;
+  AccountLinkReviews: undefined;
 };
 
 export type SettingsStackParamList = {
