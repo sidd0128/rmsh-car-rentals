@@ -7,15 +7,18 @@ import { useThemeContext } from '@contextApis/theme/useThemeContext';
 import { formatDateTimeAmPm } from '@core/helpers/date';
 import { useTranslation } from '@core/i18n';
 import type { RentalAgreementUpload } from '@core/types/domain';
-import { usePrivateAgreements } from '../hooks/usePrivateAgreements';
-import { privateAgreementService } from '../services/privateAgreementService';
 import { AppButton } from '@shared/ui';
 import { ImageSlider } from '@shared/media';
+import { usePrivateAgreements } from '../hooks/usePrivateAgreements';
+import { privateAgreementService } from '../services/privateAgreementService';
+import { ExpandableAgreementPdf } from './ExpandableAgreementPdf';
 
 interface SignedRentalAgreementDocumentsProps {
   documents: RentalAgreementUpload[];
   rentalId: string;
 }
+
+const SIGNED_URL_TTL_MS = 45_000;
 
 const documentIsImage = (document: RentalAgreementUpload): boolean =>
   document.contentType.startsWith('image/');
@@ -24,20 +27,33 @@ const documentIsPdf = (document: RentalAgreementUpload): boolean =>
   document.contentType === 'application/pdf' ||
   document.fileName.toLowerCase().endsWith('.pdf');
 
-const documentLabel = (document: RentalAgreementUpload, index: number): string =>
-  document.fileName || `Signed agreement ${index + 1}`;
+const documentLabel = (
+  document: RentalAgreementUpload,
+  index: number,
+): string => document.fileName || `Signed agreement ${index + 1}`;
 
-export const SignedRentalAgreementDocuments = memo<SignedRentalAgreementDocumentsProps>(
-  ({ documents, rentalId }) => {
-    const { agreements, loading, failed, retry } = usePrivateAgreements(rentalId);
+export const SignedRentalAgreementDocuments =
+  memo<SignedRentalAgreementDocumentsProps>(({ documents, rentalId }) => {
+    const { agreements, loading, failed, retry } =
+      usePrivateAgreements(rentalId);
     const { t } = useTranslation();
     const { colors } = useThemeContext();
     const imageDocuments = useMemo(
       () => documents.filter(documentIsImage),
       [documents],
     );
-    const fileDocuments = useMemo(
-      () => documents.filter(document => !documentIsImage(document)),
+    const pdfDocuments = useMemo(
+      () =>
+        documents.filter(
+          document => documentIsPdf(document) && !documentIsImage(document),
+        ),
+      [documents],
+    );
+    const otherDocuments = useMemo(
+      () =>
+        documents.filter(
+          document => !documentIsImage(document) && !documentIsPdf(document),
+        ),
       [documents],
     );
 
@@ -54,11 +70,6 @@ export const SignedRentalAgreementDocuments = memo<SignedRentalAgreementDocument
       await Linking.openURL(document.url);
     };
 
-    const openPrivate = async (id: string) => {
-      try { const { url } = await privateAgreementService.download(id); await Linking.openURL(url); }
-      catch { Alert.alert(t('rentalAgreements.openFailedTitle'), t('rentalAgreements.openFailedMessage')); }
-    };
-
     if (!documents.length && !agreements.length && !loading && !failed) {
       return (
         <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>
@@ -69,19 +80,51 @@ export const SignedRentalAgreementDocuments = memo<SignedRentalAgreementDocument
 
     return (
       <View style={styles.wrap}>
-        {loading && <Text>{t('rentalAgreements.loadingPrivate')}</Text>}
-        {failed && <AppButton label={t('rentalAgreements.retryPrivate')} variant="outline" onPress={retry} />}
-        {agreements.map(agreement => <AppButton key={agreement.agreementId}
-          label={`${t('rentalAgreements.signedRentalAgreement')} · ${formatDateTimeAmPm(agreement.signedAt)}`}
-          variant="outline" onPress={() => openPrivate(agreement.agreementId)} />)}
+        {loading ? (
+          <Text style={[typography.bodySmall, { color: colors.textSecondary }]}>
+            {t('rentalAgreements.loadingPrivate')}
+          </Text>
+        ) : null}
+        {failed ? (
+          <AppButton
+            label={t('rentalAgreements.retryPrivate')}
+            variant="outline"
+            onPress={retry}
+          />
+        ) : null}
+        {[...agreements]
+          .sort((left, right) => right.signedAt.localeCompare(left.signedAt))
+          .map(agreement => (
+            <ExpandableAgreementPdf
+              key={agreement.agreementId}
+              title={t('rentalAgreements.signedRentalAgreement')}
+              subtitle={formatDateTimeAmPm(agreement.signedAt)}
+              uriTtlMs={SIGNED_URL_TTL_MS}
+              resolveUri={async () => {
+                const result = await privateAgreementService.download(
+                  agreement.agreementId,
+                );
+                return result.url;
+              }}
+            />
+          ))}
         {imageDocuments.length ? (
           <ImageSlider
             images={imageDocuments.map(document => document.url)}
             imageHeight={140}
           />
         ) : null}
-
-        {fileDocuments.map((document, index) => (
+        {pdfDocuments.map((document, index) => (
+          <ExpandableAgreementPdf
+            key={`${document.url}-${index}`}
+            title={documentLabel(document, index)}
+            subtitle={t('rentalAgreements.uploadedAt', {
+              datetime: formatDateTimeAmPm(document.uploadedAt),
+            })}
+            resolveUri={() => Promise.resolve(document.url)}
+          />
+        ))}
+        {otherDocuments.map((document, index) => (
           <Pressable
             key={`${document.url}-${index}`}
             onPress={() => openDocument(document)}
@@ -92,15 +135,21 @@ export const SignedRentalAgreementDocuments = memo<SignedRentalAgreementDocument
             ]}
           >
             <Icon
-              name={documentIsPdf(document) ? 'file-pdf-box' : 'file-document-outline'}
+              name="file-document-outline"
               size={24}
-              color={documentIsPdf(document) ? colors.error : colors.primary}
+              color={colors.primary}
             />
             <View style={styles.fileText}>
-              <Text numberOfLines={1} style={[styles.fileName, { color: colors.text }]}>
+              <Text
+                numberOfLines={1}
+                style={[styles.fileName, { color: colors.text }]}
+              >
                 {documentLabel(document, index)}
               </Text>
-              <Text numberOfLines={1} style={[typography.caption, { color: colors.textMuted }]}>
+              <Text
+                numberOfLines={1}
+                style={[typography.caption, { color: colors.textMuted }]}
+              >
                 {t('rentalAgreements.uploadedAt', {
                   datetime: formatDateTimeAmPm(document.uploadedAt),
                 })}
@@ -111,8 +160,7 @@ export const SignedRentalAgreementDocuments = memo<SignedRentalAgreementDocument
         ))}
       </View>
     );
-  },
-);
+  });
 
 const styles = StyleSheet.create({
   wrap: {

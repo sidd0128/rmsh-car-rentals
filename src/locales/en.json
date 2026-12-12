@@ -265,7 +265,9 @@
     "openFailedTitle": "Could not open document",
     "openFailedMessage": "This signed agreement link cannot be opened on this device.",
     "loadingPrivate": "Loading signed agreements…",
-    "retryPrivate": "Could not load signed agreements. Retry"
+    "retryPrivate": "Could not load signed agreements. Retry",
+    "pdfDisplayFailed": "Could not display this signed agreement.",
+    "retryPdf": "Try again"
   },
   "history": {
     "title": "Rental history",

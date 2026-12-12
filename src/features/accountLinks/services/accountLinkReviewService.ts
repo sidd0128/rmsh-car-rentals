@@ -1,5 +1,4 @@
-import { getFunctions, httpsCallable } from 'firebase/functions';
-import { getFirebaseAppOrNull } from '@core/firebase/services/firebaseAppInitializationService';
+import { callRegionalFunction } from '@core/firebase/services/firebaseCallableClient';
 
 export type AccountLinkBlockReason =
   | 'LOGIN_REMOVED'
@@ -38,21 +37,22 @@ export interface AccountLinkDecision {
 }
 
 async function call<T>(name: string, data?: unknown): Promise<T> {
-  const app = getFirebaseAppOrNull();
-  if (!app) throw new Error('Sign in as an administrator to review profile links.');
   try {
-    return (await httpsCallable<unknown, T>(
-      getFunctions(app, 'australia-southeast1'),
-      name,
-    )(data)).data;
+    return await callRegionalFunction<T>(name, data);
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
-    throw new Error(message || 'Could not update this profile link.');
+    if (!message || message === 'AUTH_REQUIRED') {
+      throw new Error('Sign in as an administrator to review profile links.');
+    }
+    throw new Error(message);
   }
 }
 
 export const accountLinkReviewService = {
   list: () => call<{ reviews: AccountLinkReview[] }>('listAccountLinkReviews'),
   decide: (decision: AccountLinkDecision) =>
-    call<{ status: 'approved' | 'rejected'; customerId?: string }>('decideAccountLink', decision),
+    call<{ status: 'approved' | 'rejected'; customerId?: string }>(
+      'decideAccountLink',
+      decision,
+    ),
 };

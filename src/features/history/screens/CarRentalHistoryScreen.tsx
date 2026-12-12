@@ -1,7 +1,13 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { StyleSheet, View } from 'react-native';
 import { IconButton, Text } from 'react-native-paper';
 import dayjs from 'dayjs';
@@ -15,14 +21,20 @@ import {
   monthTimelineKey,
   type MonthTimelineEntry,
 } from '@core/helpers/rentalHistory';
-import { formatRentalDurationWeeks, formatRentalEndDisplay } from '@core/helpers/rentalDisplay';
+import {
+  formatRentalDurationWeeks,
+  formatRentalEndDisplay,
+} from '@core/helpers/rentalDisplay';
 import { useHydrateStores } from '@core/hooks/useHydrateStores';
 import { useCarStore } from '@features/cars/store/useCarStore';
 import { useCustomerStore } from '@features/customers/store/useCustomerStore';
 import { useRentalStore } from '@features/rentals/store/useRentalStore';
 import { HistoryMonthAccordion } from '@features/history/components/HistoryMonthAccordion';
 import { ScreenLayout } from '@shared/layouts/ScreenLayout';
-import { FilterBottomSheet, FilterBottomSheetRef } from '@shared/bottomSheets/FilterBottomSheet';
+import {
+  FilterBottomSheet,
+  FilterBottomSheetRef,
+} from '@shared/bottomSheets/FilterBottomSheet';
 import { AppButton, EmptyState } from '@shared/ui';
 import { useTranslation } from '@core/i18n';
 import { SignedRentalAgreementDocuments } from '@features/rentals/components/SignedRentalAgreementDocuments';
@@ -62,8 +74,10 @@ const defaultExpandedMonthKeys = (
 export const CarRentalHistoryScreen = () => {
   const { t } = useTranslation();
   const { colors } = useThemeContext();
-  const route = useRoute<RouteProp<HistoryStackParamList, 'CarRentalHistory'>>();
-  const navigation = useNavigation<NativeStackNavigationProp<HistoryStackParamList>>();
+  const route =
+    useRoute<RouteProp<HistoryStackParamList, 'CarRentalHistory'>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<HistoryStackParamList>>();
   const car = useCarStore(s => s.getCarById(route.params.carId));
   const rentals = useRentalStore(s => s.rentals);
   const customers = useCustomerStore(s => s.customers);
@@ -88,7 +102,8 @@ export const CarRentalHistoryScreen = () => {
   );
 
   const yearFilterOptions = useMemo(
-    () => yearOptions.map(year => ({ label: String(year), value: String(year) })),
+    () =>
+      yearOptions.map(year => ({ label: String(year), value: String(year) })),
     [yearOptions],
   );
 
@@ -106,21 +121,26 @@ export const CarRentalHistoryScreen = () => {
   );
 
   useEffect(() => {
-    setExpandedMonths(defaultExpandedMonthKeys(monthlyBuckets, selectedYear, currentYear));
+    setExpandedMonths(
+      defaultExpandedMonthKeys(monthlyBuckets, selectedYear, currentYear),
+    );
   }, [selectedYear, monthlyBuckets, currentYear]);
 
-  const toggleMonth = useCallback((month: number) => {
-    const key = monthTimelineKey(selectedYear, month);
-    setExpandedMonths(prev => {
-      const next = new Set(prev);
-      if (next.has(key)) {
-        next.delete(key);
-      } else {
-        next.add(key);
-      }
-      return next;
-    });
-  }, [selectedYear]);
+  const toggleMonth = useCallback(
+    (month: number) => {
+      const key = monthTimelineKey(selectedYear, month);
+      setExpandedMonths(prev => {
+        const next = new Set(prev);
+        if (next.has(key)) {
+          next.delete(key);
+        } else {
+          next.add(key);
+        }
+        return next;
+      });
+    },
+    [selectedYear],
+  );
 
   useEffect(() => {
     if (car) {
@@ -167,14 +187,14 @@ export const CarRentalHistoryScreen = () => {
         </Text>
         <Text style={[styles.duration, { color: colors.primary }]}>
           {t('history.totalDuration', {
-            duration: formatRentalDurationWeeks(rental.startDate, rental.endDate),
+            duration: formatRentalDurationWeeks(
+              rental.startDate,
+              rental.endDate,
+            ),
           })}
         </Text>
         {rental.id ? (
           <View style={styles.signedAgreementWrap}>
-            <Text style={typography.bodySmall}>
-              {t('rentalAgreements.signedRentalAgreement')}
-            </Text>
             <SignedRentalAgreementDocuments
               rentalId={rental.id}
               documents={rental.rentalAgreement?.signedDocuments ?? []}
