@@ -34,7 +34,7 @@ const documentLabel = (
 
 export const SignedRentalAgreementDocuments =
   memo<SignedRentalAgreementDocumentsProps>(({ documents, rentalId }) => {
-    const { agreements, loading, failed, retry } =
+    const { agreements, loading, failed, errorMessage, retry } =
       usePrivateAgreements(rentalId);
     const { t } = useTranslation();
     const { colors } = useThemeContext();
@@ -86,11 +86,20 @@ export const SignedRentalAgreementDocuments =
           </Text>
         ) : null}
         {failed ? (
-          <AppButton
-            label={t('rentalAgreements.retryPrivate')}
-            variant="outline"
-            onPress={retry}
-          />
+          <View style={styles.errorBlock}>
+            <AppButton
+              label={t('rentalAgreements.retryPrivate')}
+              variant="outline"
+              onPress={retry}
+            />
+            {errorMessage ? (
+              <Text
+                style={[typography.bodySmall, { color: colors.textSecondary }]}
+              >
+                {errorMessage}
+              </Text>
+            ) : null}
+          </View>
         ) : null}
         {[...agreements]
           .sort((left, right) => right.signedAt.localeCompare(left.signedAt))
@@ -165,6 +174,9 @@ export const SignedRentalAgreementDocuments =
 const styles = StyleSheet.create({
   wrap: {
     gap: spacing.sm,
+  },
+  errorBlock: {
+    gap: spacing.xs,
   },
   fileRow: {
     minHeight: 52,

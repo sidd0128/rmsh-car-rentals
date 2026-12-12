@@ -12,7 +12,6 @@ import {
 import type { FirebaseApp } from 'firebase/app';
 
 let instance: AppCheck | undefined;
-let providerReady: Promise<void> = Promise.resolve();
 const TOKEN_WAIT_MS = 20000;
 
 function withTimeout<T>(promise: Promise<T>): Promise<T> {
@@ -44,37 +43,32 @@ export function initializeFirebaseAppCheck(app: FirebaseApp): AppCheck {
   const provider = new ReactNativeFirebaseAppCheckProvider();
   provider.configure({
     android: { provider: __DEV__ ? 'debug' : 'playIntegrity' },
-    apple: { provider: __DEV__ ? 'debug' : 'appAttestWithDeviceCheckFallback' },
+    apple: {
+      // App Attest stalls on device and does not fall back, so agreement calls
+      // never leave the phone. DeviceCheck returns a token the function accepts.
+      provider: 'deviceCheck',
+    },
   });
-  const nativeCheck = initializeNativeAppCheck(nativeApp, {
+  // initializeAppCheck resolves to the native instance. Token calls must await it.
+  const nativeCheckPromise = initializeNativeAppCheck(nativeApp, {
     provider,
     isTokenAutoRefreshEnabled: false,
   });
-  const configure = (
-    nativeCheck as {
-      initializeAppCheck?: (options: object) => Promise<void>;
-    }
-  ).initializeAppCheck;
-  // Native setup is asynchronous. A token request before it finishes never reaches Cloud Functions.
-  providerReady =
-    typeof configure === 'function'
-      ? configure
-          .call(nativeCheck, { provider, isTokenAutoRefreshEnabled: false })
-          .catch(() => undefined)
-      : Promise.resolve();
   instance = initializeAppCheck(app, {
     provider: new CustomProvider({
       getToken: async () => {
-        await Promise.race([
-          providerReady,
-          new Promise<void>(resolve => setTimeout(resolve, 5000)),
-        ]);
-        const result = await withTimeout(getNativeAppCheckToken(nativeCheck));
-        if (!result.token) {
-          throw new Error('APP_CHECK_FAILED');
-        }
-        // List and download do not consume tokens. A one-time token per rental
-        // fails when a profile loads several agreements together.
+        const result = await withTimeout(
+          (async () => {
+            const nativeCheck = await nativeCheckPromise;
+            const tokenResult = await getNativeAppCheckToken(nativeCheck);
+            if (!tokenResult.token) {
+              throw new Error('APP_CHECK_FAILED');
+            }
+            return tokenResult;
+          })(),
+        );
+        // List and download do not consume tokens. One token covers every rental
+        // card on a profile.
         return {
           token: result.token,
           expireTimeMillis: Date.now() + 50 * 60 * 1000,
