@@ -266,6 +266,10 @@
     "openFailedMessage": "This signed agreement link cannot be opened on this device.",
     "loadingPrivate": "Loading signed agreements…",
     "retryPrivate": "Could not load signed agreements. Retry",
+    "zoomPage": "Enlarge page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageCount": "Page {{page}} of {{total}}",
     "pdfDisplayFailed": "Could not display this signed agreement.",
     "retryPdf": "Try again"
   },
